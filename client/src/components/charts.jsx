@@ -94,8 +94,25 @@ export function CourtBars({ data }) {
   );
 }
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const HOURS = Array.from({ length: 14 }, (_, i) => i + 8); // 08:00–21:00
+export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const HOURS = Array.from({ length: 14 }, (_, i) => i + 8); // 08:00–21:00
+
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday first
+
+// Table twin of the heatmap: one row per hour, one column per weekday.
+export function busyTable(data) {
+  const byCell = new Map(data.map((d) => [`${d.dow}-${d.hour}`, d.bookings]));
+  return {
+    columns: [
+      { key: 'hour', label: 'Hour' },
+      ...WEEK_ORDER.map((dow) => ({ key: `d${dow}`, label: DAY_NAMES[dow], num: true })),
+    ],
+    rows: HOURS.map((h) => ({
+      hour: `${h}:00`,
+      ...Object.fromEntries(WEEK_ORDER.map((dow) => [`d${dow}`, byCell.get(`${dow}-${h}`) || 0])),
+    })),
+  };
+}
 
 export function BusyHeatmap({ data }) {
   const byCell = new Map(data.map((d) => [`${d.dow}-${d.hour}`, d.bookings]));
@@ -107,7 +124,7 @@ export function BusyHeatmap({ data }) {
         <span />
         {HOURS.map((h) => <span key={h} className="heatmap-tick">{h % 3 === 0 ? `${h}:00` : ''}</span>)}
       </div>
-      {[1, 2, 3, 4, 5, 6, 0].map((dow) => (
+      {WEEK_ORDER.map((dow) => (
         <div key={dow} className="heatmap-row">
           <span className="heatmap-day">{DAY_NAMES[dow]}</span>
           {HOURS.map((h) => {

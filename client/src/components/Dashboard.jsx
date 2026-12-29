@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { gbp, shortDate, viz } from './viz.js';
 import StatTile from './StatTile.jsx';
 import ChartCard from './ChartCard.jsx';
-import { RevenueChart, CourtBars, BusyHeatmap } from './charts.jsx';
+import { RevenueChart, CourtBars, BusyHeatmap, busyTable } from './charts.jsx';
 
 const RANGES = [
   { days: 7, label: 'Last 7 days' },
@@ -97,7 +97,7 @@ export default function Dashboard({ user, onLogout }) {
             <CourtBars data={courts} />
           </ChartCard>
 
-          <ChartCard title="Busiest times" subtitle="Bookings by weekday and hour">
+          <ChartCard title="Busiest times" subtitle="Bookings by weekday and hour" {...busyTable(busy)}>
             <BusyHeatmap data={busy} />
           </ChartCard>
         </div>
